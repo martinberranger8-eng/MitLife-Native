@@ -1,275 +1,339 @@
-import SwiftUI
+import UIKit
 
-struct ContentView: View {
-    @EnvironmentObject var sim: LifeSimulator
+class ViewController: UIViewController {
+    private var sim = LifeSimulator()
+    private var scrollView: UIScrollView!
+    private var contentView: UIView!
+    private var stack: UIStackView!
 
-    var body: some View {
+    override func viewDidLoad() {
+        super.viewDidLoad()
+        view.backgroundColor = .systemBackground
+        setupUI()
+        refresh()
+    }
+
+    private func setupUI() {
+        scrollView = UIScrollView()
+        scrollView.translatesAutoresizingMaskIntoConstraints = false
+        view.addSubview(scrollView)
+
+        contentView = UIView()
+        contentView.translatesAutoresizingMaskIntoConstraints = false
+        scrollView.addSubview(contentView)
+
+        stack = UIStackView()
+        stack.axis = .vertical
+        stack.spacing = 16
+        stack.translatesAutoresizingMaskIntoConstraints = false
+        contentView.addSubview(stack)
+
+        NSLayoutConstraint.activate([
+            scrollView.topAnchor.constraint(equalTo: view.safeAreaLayoutGuide.topAnchor),
+            scrollView.bottomAnchor.constraint(equalTo: view.safeAreaLayoutGuide.bottomAnchor),
+            scrollView.leadingAnchor.constraint(equalTo: view.leadingAnchor),
+            scrollView.trailingAnchor.constraint(equalTo: view.trailingAnchor),
+
+            contentView.topAnchor.constraint(equalTo: scrollView.topAnchor),
+            contentView.bottomAnchor.constraint(equalTo: scrollView.bottomAnchor),
+            contentView.leadingAnchor.constraint(equalTo: scrollView.leadingAnchor),
+            contentView.trailingAnchor.constraint(equalTo: scrollView.trailingAnchor),
+            contentView.widthAnchor.constraint(equalTo: scrollView.widthAnchor),
+
+            stack.topAnchor.constraint(equalTo: contentView.topAnchor, constant: 16),
+            stack.bottomAnchor.constraint(equalTo: contentView.bottomAnchor, constant: -16),
+            stack.leadingAnchor.constraint(equalTo: contentView.leadingAnchor, constant: 16),
+            stack.trailingAnchor.constraint(equalTo: contentView.trailingAnchor, constant: -16),
+        ])
+    }
+
+    private func refresh() {
+        // Reconstruire tout le contenu
+        stack.arrangedSubviews.forEach { $0.removeFromSuperview() }
+
         if sim.character.isDead {
-            GameOverView()
+            stack.addArrangedSubview(gameOverCard())
+            let restart = makeButton("Recommencer", systemImage: "arrow.clockwise", color: .systemBlue) { [weak self] in
+                self?.sim.restart()
+                self?.refresh()
+            }
+            stack.addArrangedSubview(restart)
+            return
+        }
+
+        stack.addArrangedSubview(identityCard())
+        stack.addArrangedSubview(statsCard())
+        stack.addArrangedSubview(actionsCard())
+
+        let nextYear = makeButton("Avancer d'un an", systemImage: "clock.arrow.2.circlepath", color: .systemBlue) { [weak self] in
+            self?.sim.nextYear()
+            self?.refresh()
+        }
+        stack.addArrangedSubview(nextYear)
+
+        stack.addArrangedSubview(journalCard())
+    }
+
+    // MARK: - Cartes
+
+    private func identityCard() -> UIView {
+        let card = makeCard()
+        let stack = makeStack(spacing: 8)
+        let c = sim.character
+
+        let icon = UIImageView(image: UIImage(systemName: "person.crop.circle.fill"))
+        icon.tintColor = .systemBlue
+        icon.heightAnchor.constraint(equalToConstant: 50).isActive = true
+        icon.widthAnchor.constraint(equalToConstant: 50).isActive = true
+        icon.contentMode = .scaleAspectFit
+
+        let name = makeLabel(c.name, size: 22, weight: .bold)
+        name.textAlignment = .center
+
+        let ageLabel = makeLabel("\(c.age) ans · \(c.lifeStage)", size: 14)
+        ageLabel.textAlignment = .center
+        ageLabel.textColor = .secondaryLabel
+
+        if let job = c.job {
+            let jobLabel = UILabel()
+            jobLabel.text = "💼 \(job.title)"
+            jobLabel.font = .systemFont(ofSize: 14)
+            jobLabel.textAlignment = .center
+            stack.addArrangedSubview(jobLabel)
         } else {
-            GameView()
+            let jobLabel = makeLabel("Sans emploi", size: 14)
+            jobLabel.textAlignment = .center
+            jobLabel.textColor = .secondaryLabel
+            stack.addArrangedSubview(jobLabel)
         }
-    }
-}
 
-// MARK: - Vue principale
-
-struct GameView: View {
-    @EnvironmentObject var sim: LifeSimulator
-
-    var body: some View {
-        NavigationView {
-            ScrollView {
-                VStack(spacing: 16) {
-                    // Casier d'identité
-                    IdentityCard()
-
-                    // Statistiques
-                    StatsCard()
-
-                    // Actions
-                    ActionsCard()
-
-                    // Bouton "Année suivante"
-                    Button(action: { sim.nextYear() }) {
-                        Label("Avancer d'un an", systemImage: "clock.arrow.2.circlepath")
-                            .font(.headline)
-                            .frame(maxWidth: .infinity)
-                            .padding()
-                            .background(Color.blue)
-                            .foregroundColor(.white)
-                            .cornerRadius(12)
-                    }
-
-                    // Journal
-                    JournalCard()
-                }
-                .padding()
-            }
-            .navigationTitle("MitLife")
-            .navigationBarTitleDisplayMode(.inline)
+        let bottomRow = UIStackView()
+        bottomRow.axis = .horizontal
+        bottomRow.spacing = 16
+        if let partner = c.partnerName {
+            let p = makeLabel("❤ \(partner)", size: 13)
+            bottomRow.addArrangedSubview(p)
         }
-    }
-}
-
-// MARK: - Carte identité
-
-struct IdentityCard: View {
-    @EnvironmentObject var sim: LifeSimulator
-
-    var body: some View {
-        VStack(spacing: 10) {
-            Image(systemName: "person.crop.circle.fill")
-                .font(.system(size: 50))
-                .foregroundColor(.blue)
-
-            Text(sim.character.name)
-                .font(.title.bold())
-
-            Text("\(sim.character.age) ans · \(sim.character.lifeStage)")
-                .font(.subheadline)
-                .foregroundColor(.secondary)
-
-            if let job = sim.character.job {
-                Label(job.title, systemImage: "briefcase")
-                    .font(.subheadline)
-            } else {
-                Label("Sans emploi", systemImage: "briefcase.slash")
-                    .font(.subheadline)
-                    .foregroundColor(.secondary)
-            }
-
-            HStack(spacing: 16) {
-                if let partner = sim.character.partnerName {
-                    Label(partner, systemImage: "heart")
-                }
-                if sim.character.children > 0 {
-                    Label("\(sim.character.children) enfant(s)", systemImage: "person.2")
-                }
-            }
+        if c.children > 0 {
+            let ch = makeLabel("👥 \(c.children) enfant(s)", size: 13)
+            bottomRow.addArrangedSubview(ch)
         }
-        .cardStyle()
+
+        stack.addArrangedSubview(icon)
+        stack.addArrangedSubview(name)
+        stack.addArrangedSubview(ageLabel)
+        stack.addArrangedSubview(bottomRow)
+        card.addSubview(stack)
+        constrainFill(stack, card)
+        return card
     }
-}
 
-// MARK: - Carte statistiques
+    private func statsCard() -> UIView {
+        let card = makeCard()
+        let stack = makeStack(spacing: 6)
+        let c = sim.character
 
-struct StatsCard: View {
-    @EnvironmentObject var sim: LifeSimulator
+        stack.addArrangedSubview(makeLabel("Statuts", size: 17, weight: .bold))
 
-    var body: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            Text("Statuts")
-                .font(.headline)
-            statBar(label: "Santé", value: sim.character.stats.health, color: .green)
-            statBar(label: "Bonheur", value: sim.character.stats.happiness, color: .yellow)
-            statBar(label: "Intelligence", value: sim.character.stats.intelligence, color: .blue)
-            statBar(label: "Beauté", value: sim.character.stats.looks, color: .pink)
-            statBar(label: "Force", value: sim.character.stats.strength, color: .purple)
+        stack.addArrangedSubview(statBar("Santé", value: c.stats.health, color: .systemGreen))
+        stack.addArrangedSubview(statBar("Bonheur", value: c.stats.happiness, color: .systemYellow))
+        stack.addArrangedSubview(statBar("Intelligence", value: c.stats.intelligence, color: .systemBlue))
+        stack.addArrangedSubview(statBar("Beauté", value: c.stats.looks, color: .systemPink))
+        stack.addArrangedSubview(statBar("Force", value: c.stats.strength, color: .systemPurple))
 
-            HStack {
-                Spacer()
-                Label("\(Int(sim.character.money))€", systemImage: "euro.circle.fill")
-                    .font(.title2.bold())
-                    .foregroundColor(.green)
+        let money = makeLabel("💰 \(Int(c.money))€", size: 22, weight: .bold)
+        money.textAlignment = .right
+        money.textColor = .systemGreen
+        stack.addArrangedSubview(money)
+
+        card.addSubview(stack)
+        constrainFill(stack, card)
+        return card
+    }
+
+    private func statBar(_ label: String, value: Int, color: UIColor) -> UIView {
+        let container = UIView()
+        let topStack = UIStackView()
+        topStack.axis = .horizontal
+        topStack.spacing = 8
+
+        let lbl = makeLabel(label, size: 12)
+        let val = makeLabel("\(value)", size: 12, weight: .bold)
+        val.textAlignment = .right
+        topStack.addArrangedSubview(lbl)
+        topStack.addArrangedSubview(val)
+        container.addSubview(topStack)
+
+        let track = UIView()
+        track.backgroundColor = UIColor.secondarySystemBackground
+        track.layer.cornerRadius = 4
+        track.translatesAutoresizingMaskIntoConstraints = false
+        container.addSubview(track)
+
+        let fill = UIView()
+        fill.backgroundColor = color
+        fill.layer.cornerRadius = 4
+        fill.translatesAutoresizingMaskIntoConstraints = false
+        track.addSubview(fill)
+
+        NSLayoutConstraint.activate([
+            topStack.topAnchor.constraint(equalTo: container.topAnchor),
+            topStack.leadingAnchor.constraint(equalTo: container.leadingAnchor),
+            topStack.trailingAnchor.constraint(equalTo: container.trailingAnchor),
+            track.topAnchor.constraint(equalTo: topStack.bottomAnchor, constant: 4),
+            track.leadingAnchor.constraint(equalTo: container.leadingAnchor),
+            track.trailingAnchor.constraint(equalTo: container.trailingAnchor),
+            track.heightAnchor.constraint(equalToConstant: 8),
+            fill.topAnchor.constraint(equalTo: track.topAnchor),
+            fill.bottomAnchor.constraint(equalTo: track.bottomAnchor),
+            fill.leadingAnchor.constraint.equalTo(track.leadingAnchor),
+            fill.widthAnchor.constraint(equalTo: track.widthAnchor, multiplier: CGFloat(value) / 100.0),
+        ])
+        return container
+    }
+
+    private func actionsCard() -> UIView {
+        let card = makeCard()
+        let stack = makeStack(spacing: 10)
+        stack.addArrangedSubview(makeLabel("Activités", size: 17, weight: .bold))
+
+        for activity in sim.activities {
+            let btn = makeButton(activity.name, systemImage: activity.icon, color: .systemBlue) { [weak self] in
+                self?.sim.perform(activity: activity)
+                self?.refresh()
             }
-            .padding(.top, 4)
+            btn.alpha = activity.isAvailable(sim.character) ? 1 : 0.4
+            btn.isEnabled = activity.isAvailable(sim.character)
+            stack.addArrangedSubview(btn)
         }
-        .cardStyle()
+
+        card.addSubview(stack)
+        constrainFill(stack, card)
+        return card
     }
 
-    private func statBar(label: String, value: Int, color: Color) -> some View {
-        VStack(alignment: .leading, spacing: 2) {
-            HStack {
-                Text(label).font(.caption)
-                Spacer()
-                Text("\(value)").font(.caption.bold())
-            }
-            GeometryReader { geo in
-                ZStack(alignment: .leading) {
-                    RoundedRectangle(cornerRadius: 4)
-                        .fill(Color.gray.opacity(0.2))
-                        .frame(height: 8)
-                    RoundedRectangle(cornerRadius: 4)
-                        .fill(color)
-                        .frame(width: max(0, geo.size.width * CGFloat(value) / 100), height: 8)
-                }
-            }
-            .frame(height: 8)
+    private func journalCard() -> UIView {
+        let card = makeCard()
+        let stack = makeStack(spacing: 8)
+        stack.addArrangedSubview(makeLabel("Journal", size: 17, weight: .bold))
+
+        let container = UIView()
+        let logStack = makeStack(spacing: 4)
+        for entry in sim.character.lifeLog.prefix(20) {
+            let lbl = makeLabel("• \(entry)", size: 13)
+            lbl.numberOfLines = 0
+            logStack.addArrangedSubview(lbl)
         }
+        container.addSubview(logStack)
+        logStack.translatesAutoresizingMaskIntoConstraints = false
+        NSLayoutConstraint.activate([
+            logStack.topAnchor.constraint(equalTo: container.topAnchor),
+            logStack.leadingAnchor.constraint(equalTo: container.leadingAnchor),
+            logStack.trailingAnchor.constraint(equalTo: container.trailingAnchor),
+            logStack.bottomAnchor.constraint(equalTo: container.bottomAnchor),
+        ])
+        let wrapper = UIView()
+        wrapper.addSubview(container)
+        container.translatesAutoresizingMaskIntoConstraints = false
+        NSLayoutConstraint.activate([
+            container.topAnchor.constraint(equalTo: wrapper.topAnchor),
+            container.leadingAnchor.constraint(equalTo: wrapper.leadingAnchor),
+            container.trailingAnchor.constraint(equalTo: wrapper.trailingAnchor),
+            container.heightAnchor.constraint(equalToConstant: 160),
+        ])
+        stack.addArrangedSubview(wrapper)
+
+        card.addSubview(stack)
+        constrainFill(stack, card)
+        return card
     }
-}
 
-// MARK: - Carte actions
+    private func gameOverCard() -> UIView {
+        let card = makeCard()
+        let stack = makeStack(spacing: 12)
+        let c = sim.character
 
-struct ActionsCard: View {
-    @EnvironmentObject var sim: LifeSimulator
+        let icon = UIImageView(image: UIImage(systemName: "xmark.circle.fill"))
+        icon.tintColor = .systemRed
+        icon.heightAnchor.constraint(equalToConstant: 60).isActive = true
+        icon.widthAnchor.constraint(equalToConstant: 60).isActive = true
+        icon.contentMode = .scaleAspectFit
 
-    var body: some View {
-        VStack(alignment: .leading, spacing: 10) {
-            Text("Activités")
-                .font(.headline)
-            LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 10), count: 2), spacing: 10) {
-                ForEach(sim.activities) { activity in
-                    ActivityButton(activity: activity)
-                }
-            }
+        stack.addArrangedSubview(icon)
+        stack.addArrangedSubview(centerLabel("Fin de vie", size: 22, weight: .bold))
+
+        if let cause = c.causeOfDeath {
+            let causeLabel = makeLabel("Cause : \(cause)", size: 14)
+            causeLabel.textAlignment = .center
+            causeLabel.numberOfLines = 0
+            stack.addArrangedSubview(causeLabel)
         }
-        .cardStyle()
+
+        stack.addArrangedSubview(centerLabel("\(c.age) ans", size: 30, weight: .bold))
+        stack.addArrangedSubview(centerLabel("Score : \(sim.lifeScore())", size: 17, weight: .bold))
+
+        let rank = makeLabel(sim.lifeRank(), size: 22, weight: .bold)
+        rank.textAlignment = .center
+        rank.textColor = .systemBlue
+        stack.addArrangedSubview(rank)
+
+        card.addSubview(stack)
+        constrainFill(stack, card)
+        return card
     }
-}
 
-struct ActivityButton: View {
-    @EnvironmentObject var sim: LifeSimulator
-    let activity: Activity
+    // MARK: - Helpers
 
-    var body: some View {
-        Button(action: { sim.perform(activity: activity) }) {
-            VStack(alignment: .leading, spacing: 4) {
-                Image(systemName: activity.icon)
-                    .font(.title2)
-                    .foregroundColor(.blue)
-                Text(activity.name)
-                    .font(.caption.bold())
-                Text(activity.description)
-                    .font(.caption2)
-                    .foregroundColor(.secondary)
-                    .lineLimit(2)
-            }
-            .frame(maxWidth: .infinity, minHeight: 90, alignment: .leading)
-            .padding()
-            .background(Color(.secondarySystemBackground))
-            .cornerRadius(10)
-        }
-        .disabled(!activity.isAvailable(sim.character))
-        .opacity(activity.isAvailable(sim.character) ? 1 : 0.4)
+    private func makeCard() -> UIView {
+        let view = UIView()
+        view.backgroundColor = UIColor.secondarySystemBackground
+        view.layer.cornerRadius = 12
+        view.translatesAutoresizingMaskIntoConstraints = false
+        return view
     }
-}
 
-// MARK: - Carte journal
-
-struct JournalCard: View {
-    @EnvironmentObject var sim: LifeSimulator
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            Text("Journal")
-                .font(.headline)
-            ScrollView {
-                VStack(alignment: .leading, spacing: 4) {
-                    ForEach(Array(sim.character.lifeLog.prefix(30).enumerated()), id: \.offset) { _, entry in
-                        Text("• \(entry)")
-                            .font(.subheadline)
-                    }
-                }
-            }
-            .frame(maxHeight: 180)
-        }
-        .cardStyle()
+    private func makeStack(spacing: CGFloat = 8) -> UIStackView {
+        let s = UIStackView()
+        s.axis = .vertical
+        s.spacing = spacing
+        s.translatesAutoresizingMaskIntoConstraints = false
+        return s
     }
-}
 
-// MARK: - Fin de vie
-
-struct GameOverView: View {
-    @EnvironmentObject var sim: LifeSimulator
-
-    var body: some View {
-        ScrollView {
-            VStack(spacing: 20) {
-                Image(systemName: "xmark.circle.fill")
-                    .font(.system(size: 60))
-                    .foregroundColor(.red)
-
-                Text("Fin de vie")
-                    .font(.title.bold())
-
-                if let cause = sim.character.causeOfDeath {
-                    Text("Cause du décès : \(cause)")
-                        .font(.subheadline)
-                        .foregroundColor(.secondary)
-                        .multilineTextAlignment(.center)
-                }
-
-                VStack(spacing: 8) {
-                    Text("\(sim.character.age) ans")
-                        .font(.largeTitle.bold())
-                    Text("Score de vie : \(sim.lifeScore())")
-                        .font(.headline)
-                    Text(sim.lifeRank())
-                        .font(.title2.bold())
-                        .foregroundColor(.blue)
-                }
-                .padding()
-                .background(Color(.secondarySystemBackground))
-                .cornerRadius(12)
-
-                Button(action: { sim.restart() }) {
-                    Label("Recommencer", systemImage: "arrow.clockwise")
-                        .font(.headline)
-                        .frame(maxWidth: .infinity)
-                        .padding()
-                        .background(Color.blue)
-                        .foregroundColor(.white)
-                        .cornerRadius(12)
-                }
-            }
-            .padding()
-        }
+    private func makeLabel(_ text: String, size: CGFloat, weight: UIFont.Weight = .regular) -> UILabel {
+        let l = UILabel()
+        l.text = text
+        l.font = UIFont.systemFont(ofSize: size, weight: weight)
+        return l
     }
-}
 
-// MARK: - Style
-
-extension View {
-    func cardStyle() -> some View {
-        self
-            .padding()
-            .background(Color(.secondarySystemBackground))
-            .cornerRadius(12)
+    private func centerLabel(_ text: String, size: CGFloat, weight: UIFont.Weight = .regular) -> UILabel {
+        let l = makeLabel(text, size: size, weight: weight)
+        l.textAlignment = .center
+        return l
     }
-}
 
-#Preview {
-    ContentView().environmentObject(LifeSimulator())
+    private func makeButton(_ title: String, systemImage: String, color: UIColor, action: @escaping () -> Void) -> UIButton {
+        let btn = UIButton(type: .system)
+        var config = UIButton.Configuration.filled()
+        config.title = title
+        config.image = UIImage(systemName: systemImage)
+        config.contentInsets = NSDirectionalEdgeInsets(top: 10, leading: 16, bottom: 10, trailing: 16)
+        btn.configuration = config
+        btn.backgroundColor = color
+        btn.configuration?.contentInsets = NSDirectionalEdgeInsets(top: 10, leading: 16, bottom: 10, trailing: 16)
+        btn.addAction(UIAction { _ in action() }, for: .touchUpInside)
+        btn.translatesAutoresizingMaskIntoConstraints = false
+        return btn
+    }
+
+    private func constrainFill(_ view: UIView, _ container: UIView) {
+        view.translatesAutoresizingMaskIntoConstraints = false
+        NSLayoutConstraint.activate([
+            view.topAnchor.constraint(equalTo: container.topAnchor, constant: 14),
+            view.bottomAnchor.constraint(equalTo: container.bottomAnchor, constant: -14),
+            view.leadingAnchor.constraint(equalTo: container.leadingAnchor, constant: 14),
+            view.trailingAnchor.constraint(equalTo: container.trailingAnchor, constant: -14),
+        ])
+    }
 }

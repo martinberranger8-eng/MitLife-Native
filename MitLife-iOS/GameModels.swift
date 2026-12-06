@@ -1,5 +1,4 @@
 import Foundation
-import Combine
 
 // MARK: - Modèles
 
@@ -117,9 +116,8 @@ struct Activity: Identifiable {
 
 // MARK: - Simulateur de vie
 
-@MainActor
-final class LifeSimulator: ObservableObject {
-    @Published var character: Character
+final class LifeSimulator {
+    var character: Character
 
     let activities: [Activity]
     private let namePool = ["Léo", "Emma", "Hugo", "Lina", "Nathan", "Chloé",
