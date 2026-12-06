@@ -122,7 +122,6 @@ final class LifeSimulator: ObservableObject {
     @Published var character: Character
 
     let activities: [Activity]
-
     private let namePool = ["Léo", "Emma", "Hugo", "Lina", "Nathan", "Chloé",
                             "Tom", "Inès", "Adam", "Manon", "Lucas", "Julie"]
 
@@ -134,33 +133,43 @@ final class LifeSimulator: ObservableObject {
     private static func buildActivities() -> [Activity] {
         return [
             Activity(id: "study", name: "Étudier", description: "Grâce à de longs efforts, tu progresses.",
-                     icon: "books.vertical", effect: ActivityEffect(intelligence: 7, happiness: -6, health: -3)),
+                     icon: "books.vertical",
+                     effect: ActivityEffect(health: -3, happiness: -6, intelligence: 7)),
             Activity(id: "read", name: "Lire un livre", description: "Un bon livre fait du bien à l'esprit.",
-                     icon: "book", effect: ActivityEffect(intelligence: 4, happiness: 3)),
+                     icon: "book",
+                     effect: ActivityEffect(happiness: 3, intelligence: 4)),
             Activity(id: "gym", name: "Faire du sport", description: "Le sport renforce le corps.",
-                     icon: "figure.run", effect: ActivityEffect(strength: 7, looks: 4, happiness: -4, health: -2, money: -10)),
+                     icon: "figure.run",
+                     effect: ActivityEffect(health: -2, happiness: -4, intelligence: 0, looks: 4, strength: 7, money: -10)),
             Activity(id: "sleep", name: "Dormir", description: "Un bon sommeil régénère tout le corps.",
-                     icon: "moon.zzz", effect: ActivityEffect(health: 12, happiness: 6)),
+                     icon: "moon.zzz",
+                     effect: ActivityEffect(health: 12, happiness: 6)),
             Activity(id: "meditate", name: "Méditer", description: "Tu retrouves l'équilibre intérieur.",
-                     icon: "leaf", effect: ActivityEffect(happiness: 10, health: 4)),
+                     icon: "leaf",
+                     effect: ActivityEffect(health: 4, happiness: 10)),
             Activity(id: "party", name: "Faire la fête", description: "Une soirée pour décompresser.",
-                     icon: "party.popper", effect: ActivityEffect(happiness: 14, health: -8, money: -20)),
+                     icon: "party.popper",
+                     effect: ActivityEffect(health: -8, happiness: 14, money: -20)),
             Activity(id: "travel", name: "Voyager", description: "Tu découvres le monde.",
-                     icon: "airplane", effect: ActivityEffect(happiness: 10, health: -3, money: -80), minAge: 16),
+                     icon: "airplane",
+                     effect: ActivityEffect(health: -3, happiness: 10, money: -80), minAge: 16),
             Activity(id: "volunteer", name: "Bénévolat", description: "Aider les autres te rend lumineux.",
-                     icon: "hand.raised", effect: ActivityEffect(happiness: 8, looks: 3, health: -1), minAge: 14),
+                     icon: "hand.raised",
+                     effect: ActivityEffect(health: -1, happiness: 8, looks: 3), minAge: 14),
             Activity(id: "lookForJob", name: "Chercher un emploi", description: "Tu te lances sur le marché du travail.",
-                     icon: "briefcase", effect: ActivityEffect(happiness: -3, health: -2), minAge: 18,
+                     icon: "briefcase",
+                     effect: ActivityEffect(health: -2, happiness: -3), minAge: 18,
                      condition: { $0.job == nil }),
             Activity(id: "work", name: "Travailler", description: "Le travail rapporte de l'argent.",
-                     icon: "bag", effect: ActivityEffect(happiness: -5, health: -8), requiresJob: true),
+                     icon: "bag",
+                     effect: ActivityEffect(health: -8, happiness: -5), requiresJob: true),
         ]
     }
 
     // MARK: Actions
 
     func perform(activity: Activity) {
-        guard character.isDead, activity.isAvailable(character) else { return }
+        guard !character.isDead, activity.isAvailable(character) else { return }
         let e = activity.effect
         character.stats.health += e.health
         character.stats.happiness += e.happiness
@@ -169,21 +178,17 @@ final class LifeSimulator: ObservableObject {
         character.stats.strength += e.strength
         character.money += e.money
 
-        // Travail : salaire
         if activity.id == "work", let job = character.job {
             character.money += job.salary
             log("Tu travailles et reçois \(Int(job.salary))€ de salaire.")
         }
-        // Recherche d'emploi
         if activity.id == "lookForJob" {
             let salary = Double(character.stats.intelligence * 2 + character.stats.looks + 20)
             let titles = ["Stagiaire", "Vendeur", "Comptable", "Développeur",
                           "Infirmier", "Commerçant", "Assistant"]
-            character.job = Job(title: titles.randomElement() ?? "Employé",
-                               salary: salary)
+            character.job = Job(title: titles.randomElement() ?? "Employé", salary: salary)
             log("Tu as trouvé un emploi de \(character.job!.title).")
         }
-        // Social
         if activity.id == "party" && character.age >= 16 && character.partnerName == nil {
             if Int.random(in: 0...3) == 0 {
                 character.partnerName = namePool.randomElement()
@@ -210,7 +215,6 @@ final class LifeSimulator: ObservableObject {
         guard !character.isDead else { return }
         character.age += 1
 
-        // Retraite
         if character.age == 65, character.job != nil {
             let pension = character.job!.salary * 12
             character.money += pension
@@ -218,21 +222,18 @@ final class LifeSimulator: ObservableObject {
             log("Tu prends ta retraite et reçois une pension de \(Int(pension))€.")
         }
 
-        // Vieillissement naturel
         if character.age >= 40 { character.stats.looks -= Int.random(in: 0...3) }
         if character.age >= 60 { character.stats.health -= Int.random(in: 2...5) }
         character.stats.happiness -= Int.random(in: 0...2)
         character.stats.clamp()
 
-        // Événements aléatoires
         let count = character.age >= 18 ? Int.random(in: 1...2) : 1
         for _ in 0..<count {
-            if let event = Self.rollEvent(character) {
+            if let event = Self.rollEvent(character, namePool: namePool) {
                 event.apply(&character)
             }
         }
 
-        // Décès par vieillesse
         if character.age >= 70 {
             let chance = Double(character.age - 70) * 0.04
             if Double.random(in: 0..<1) < chance {
@@ -241,7 +242,6 @@ final class LifeSimulator: ObservableObject {
             }
         }
 
-        // Décès par santé
         if character.stats.health <= 0 {
             die(cause: "Ta santé a lâché.")
         }
@@ -268,8 +268,7 @@ final class LifeSimulator: ObservableObject {
                       character.stats.intelligence + character.stats.looks +
                       character.stats.strength
         let moneyScore = Int(character.money / 10)
-        let family = character.partnerName != nil ? 40 : 0
-            + character.children * 25
+        let family = (character.partnerName != nil ? 40 : 0) + character.children * 25
         return base + statSum + moneyScore + family
     }
 
@@ -299,7 +298,7 @@ final class LifeSimulator: ObservableObject {
         let apply: (inout Character) -> Void
     }
 
-    private static func rollEvent(_ c: Character) -> LifeEvent? {
+    private static func rollEvent(_ c: Character, namePool: [String]) -> LifeEvent? {
         var pool: [LifeEvent] = []
 
         let events: [LifeEvent] = [
@@ -325,8 +324,9 @@ final class LifeSimulator: ObservableObject {
                       condition: { $0.job != nil },
                       apply: {
                           if let job = $0.job {
-                              job.salary = min(job.salary * 1.3, 500)
-                              $0.money += job.salary
+                              let newSalary = min(job.salary * 1.3, 500)
+                              $0.job?.salary = newSalary
+                              $0.money += newSalary
                           }
                       }),
             LifeEvent(id: "fired", text: "Tu as été licencié.", weight: 3, minAge: 20,

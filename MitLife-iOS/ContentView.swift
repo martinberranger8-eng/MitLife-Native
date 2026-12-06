@@ -176,7 +176,7 @@ struct ActivityButton: View {
                     .foregroundColor(.secondary)
                     .lineLimit(2)
             }
-            .frame(maxWidth: .infinity, alignment: .leading, minHeight: 90)
+            .frame(maxWidth: .infinity, minHeight: 90, alignment: .leading)
             .padding()
             .background(Color(.secondarySystemBackground))
             .cornerRadius(10)
