@@ -4,7 +4,7 @@ options:
   bundleIdPrefix: com.anonymousdev
   target: MitLife-iOS
   deploymentTarget:
-    iOS: "16.0"
+    iOS: "18.0"
   developmentLanguage: fr
 
 targets:
