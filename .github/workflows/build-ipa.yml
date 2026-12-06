@@ -49,9 +49,7 @@ jobs:
           cp -R "$APP_PATH" build/ipa/Payload/
 
           # Créer l'IPA (simple zip de la structure Payload)
-          cd build/ipa
-          zip -r ../MitLife.ipa Payload
-          cd ..
+          (cd build/ipa && zip -r ../MitLife.ipa Payload)
 
           # Nettoyer
           rm -rf build/ipa
