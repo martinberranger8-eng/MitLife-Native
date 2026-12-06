@@ -186,7 +186,7 @@ class ViewController: UIViewController {
             track.heightAnchor.constraint(equalToConstant: 8),
             fill.topAnchor.constraint(equalTo: track.topAnchor),
             fill.bottomAnchor.constraint(equalTo: track.bottomAnchor),
-            fill.leadingAnchor.constraint.equalTo(track.leadingAnchor),
+            fill.leadingAnchor.constraint(equalTo: track.leadingAnchor),
             fill.widthAnchor.constraint(equalTo: track.widthAnchor, multiplier: CGFloat(value) / 100.0),
         ])
         return container
