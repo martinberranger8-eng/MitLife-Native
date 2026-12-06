@@ -195,7 +195,7 @@ final class LifeSimulator {
                      effect: ActivityEffect(happiness: 10, charisma: 2)),
             Activity(id: "friends", name: "Amis", icon: "👥", category: .relationships,
                      description: "Vois tes amis.",
-                     effect: ActivityEffect(happiness: 12, charisma: 2, popularity: 4, money: -10)),
+                     effect: ActivityEffect(happiness: 12, popularity: 4, charisma: 2, money: -10)),
             Activity(id: "date", name: "Rencontre", icon: "❤️", category: .relationships, minAge: 16,
                      description: "Sort avec quelqu'un.",
                      effect: ActivityEffect(happiness: 15, charisma: 3, money: -20),
@@ -214,7 +214,7 @@ final class LifeSimulator {
             // MARK: Crime
             Activity(id: "steal", name: "Voler", icon: "🎭", category: .crime, minAge: 16,
                      description: "Voles quelque chose (risqué).",
-                     effect: ActivityEffect(happiness: -5, infamy: 15, reputation: -10, streetSmarts: 3, money: 200)),
+                     effect: ActivityEffect(happiness: -5, reputation: -10, infamy: 15, streetSmarts: 3, money: 200)),
             Activity(id: "rob", name: "Attaquer", icon: "👊", category: .crime, minAge: 18,
                      description: "Attaque quelqu'un (très risqué).",
                      effect: ActivityEffect(health: -15, infamy: 30, streetSmarts: 5, money: 500)),
@@ -246,7 +246,7 @@ final class LifeSimulator {
         character.money += e.money
 
         // Travail
-        if activity.id == "work", let job = character.job {
+        if activity.id == "work", var job = character.job {
             character.money += job.salary
             job.satisfaction -= 2
             character.job = job
@@ -263,7 +263,7 @@ final class LifeSimulator {
         }
 
         // Augmentation
-        if activity.id == "raise", let job = character.job {
+        if activity.id == "raise", var job = character.job {
             if Double.random(in: 0..<0.5) < 0.5 {
                 job.salary *= 1.2
                 character.job = job
@@ -439,7 +439,7 @@ final class LifeSimulator {
                       apply: { $0.stats.health -= 20 }),
             LifeEvent(id: "promotion", text: "Tu obtiens une promotion !", weight: 5, minAge: 20,
                       condition: { $0.job != nil },
-                      apply: { if let j = $0.job { j.salary *= 1.3; $0.money += j.salary; $0.job = j } }),
+                      apply: { if var j = $0.job { j.salary *= 1.3; $0.money += j.salary; $0.job = j } }),
             LifeEvent(id: "fired", text: "Tu as été licencié.", weight: 3, minAge: 20,
                       condition: { $0.job != nil },
                       apply: { $0.job = nil; $0.stats.happiness -= 15 }),
