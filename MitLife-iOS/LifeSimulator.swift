@@ -16,7 +16,7 @@ struct Activity: Identifiable {
     let condition: (Character) -> Bool
 
     init(id: String, name: String, icon: String, category: ActivityCategory,
-         description: String, minAge: Int = 0,
+         minAge: Int = 0, description: String = "",
          effect: ActivityEffect = ActivityEffect(),
          requiresJob: Bool = false, requiresEducation: Bool = false,
          condition: @escaping (Character) -> Bool = { _ in true }) {
@@ -71,6 +71,30 @@ struct ActivityEffect {
     var charisma: Double = 0
     var respect: Double = 0
     var money: Double = 0
+
+    init(happiness: Double = 0, health: Double = 0, smarts: Double = 0,
+         looks: Double = 0, essence: Double = 0, fame: Double = 0,
+         reputation: Double = 0, infamy: Double = 0, streetSmarts: Double = 0,
+         performance: Double = 0, greatness: Double = 0, popularity: Double = 0,
+         approval: Double = 0, charisma: Double = 0, respect: Double = 0,
+         money: Double = 0) {
+        self.happiness = happiness
+        self.health = health
+        self.smarts = smarts
+        self.looks = looks
+        self.essence = essence
+        self.fame = fame
+        self.reputation = reputation
+        self.infamy = infamy
+        self.streetSmarts = streetSmarts
+        self.performance = performance
+        self.greatness = greatness
+        self.popularity = popularity
+        self.approval = approval
+        self.charisma = charisma
+        self.respect = respect
+        self.money = money
+    }
 }
 
 // MARK: - Simulateur de vie

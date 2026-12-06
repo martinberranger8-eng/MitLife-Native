@@ -127,7 +127,7 @@ class ViewController: UIViewController {
         let infoRow = UIStackView()
         infoRow.axis = .horizontal
         infoRow.spacing = 16
-        infoRow.distribution = .center
+        infoRow.distribution = .fill
         if let job = c.job {
             let j = makeLabel("💼 \(job.title)", size: 13)
             infoRow.addArrangedSubview(j)

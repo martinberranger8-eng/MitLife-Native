@@ -1,4 +1,5 @@
 import Foundation
+import UIKit
 
 // MARK: - Types de stats (fidèles à BitLife)
 
