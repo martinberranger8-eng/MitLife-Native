@@ -25,7 +25,7 @@ jobs:
       - name: Show Xcode version
         run: xcodebuild -version
 
-      - name: Build & archive (ad-hoc signing, no Apple account)
+      - name: Build & archive (unsigned - no signing needed)
         run: |
           xcodebuild \
             -project MitLife-iOS.xcodeproj \
@@ -34,25 +34,37 @@ jobs:
             -archivePath build/MitLife.xcarchive \
             archive \
             -destination 'generic/platform=iOS' \
-            CODE_SIGN_STYLE=Manual \
-            CODE_SIGN_IDENTITY="-" \
-            DEVELOPMENT_TEAM="AAAAAAAAAA"
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGN_STYLE=Manual
 
-      - name: Export IPA (ad-hoc signature, no Apple account needed)
+      - name: Create IPA manually (unsigned - LiveContainer will re-sign on device)
         run: |
-          xcodebuild \
-            -exportArchive \
-            -archivePath build/MitLife.xcarchive \
-            -exportOptionsPlist ExportOptions.plist \
-            -exportPath build/out
+          set -e
+          mkdir -p build/ipa/Payload
+          # Extraire l'archive xcarchive (c'est un bundle)
+          APP_PATH=$(find build/MitLife.xcarchive -name "MitLife-iOS.app" -type d | head -1)
+          echo "App found at: $APP_PATH"
 
-      - name: Verify IPA
+          # Copier l'app dans Payload
+          cp -R "$APP_PATH" build/ipa/Payload/
+
+          # Créer l'IPA (simple zip de la structure Payload)
+          cd build/ipa
+          zip -r ../MitLife.ipa Payload
+          cd ..
+
+          # Nettoyer
+          rm -rf build/ipa
+
+          echo "=== IPA created ==="
+          ls -la build/MitLife.ipa
+
+      - name: Verify IPA structure
         run: |
-          ls -la build/out/
-          ls -la build/out/*.ipa
+          unzip -l build/MitLife.ipa | head -20
 
       - name: Upload IPA artifact
         uses: actions/upload-artifact@v4
         with:
           name: MitLife.ipa
-          path: build/out/MitLife.ipa
+          path: build/MitLife.ipa
