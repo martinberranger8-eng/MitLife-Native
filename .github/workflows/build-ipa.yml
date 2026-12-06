@@ -25,7 +25,7 @@ jobs:
       - name: Show Xcode version
         run: xcodebuild -version
 
-      - name: Build & archive (no Apple account, no signing)
+      - name: Build & archive (ad-hoc signing, no Apple account)
         run: |
           xcodebuild \
             -project MitLife-iOS.xcodeproj \
@@ -34,8 +34,9 @@ jobs:
             -archivePath build/MitLife.xcarchive \
             archive \
             -destination 'generic/platform=iOS' \
-            CODE_SIGNING_ALLOWED=NO \
-            CODE_SIGN_STYLE=Manual
+            CODE_SIGN_STYLE=Manual \
+            CODE_SIGN_IDENTITY="-" \
+            DEVELOPMENT_TEAM="AAAAAAAAAA"
 
       - name: Export IPA (ad-hoc signature, no Apple account needed)
         run: |

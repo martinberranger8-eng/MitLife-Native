@@ -6,6 +6,8 @@
 	<string>ad-hoc</string>
 	<key>signingStyle</key>
 	<string>ad-hoc</string>
+	<key>teamID</key>
+	<string>AAAAAAAAAA</string>
 	<key>uploadSymbols</key>
 	<false/>
 	<key>stripSwiftSymbols</key>
