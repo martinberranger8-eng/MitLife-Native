@@ -1,0 +1,27 @@
+name: MitLife-iOS
+organization: MitLife
+options:
+  bundleIdPrefix: com.anonymousdev
+  target: MitLife-iOS
+  deploymentTarget:
+    iOS: "16.0"
+  developmentLanguage: fr
+
+targets:
+  MitLife-iOS:
+    type: application
+    platform: iOS
+    sources:
+      - path: MitLife-iOS
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.anonymousdev-1.mitlife
+        INFOPLIST_KEY_UIDisplayName: MitLife
+        MARKETING_VERSION: "1.0.0"
+        CURRENT_PROJECT_VERSION: "1"
+        TARGETED_DEVICE_FAMILY: "1,2"
+        SWIFT_VERSION: "5.0"
+        GENERATE_INFOPLIST_FILE: "YES"
+        INFOPLIST_KEY_UILaunchScreen_Generation: "YES"
+        INFOPLIST_KEY_UISupportedInterfaceOrientations: "UIInterfaceOrientationPortrait"
+        CODE_SIGN_STYLE: "Manual"

@@ -1,0 +1,57 @@
+name: Build IPA
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      build_type:
+        description: "Type de build"
+        default: "Release"
+
+jobs:
+  build-ipa:
+    runs-on: macos-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install xcodegen
+        run: brew install xcodegen
+
+      - name: Generate Xcode project
+        run: xcodegen generate
+
+      - name: Show Xcode version
+        run: xcodebuild -version
+
+      - name: Build & archive (no Apple account, no signing)
+        run: |
+          xcodebuild \
+            -project MitLife-iOS.xcodeproj \
+            -scheme MitLife-iOS \
+            -configuration Release \
+            -archivePath build/MitLife.xcarchive \
+            archive \
+            -destination 'generic/platform=iOS' \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGN_STYLE=Manual
+
+      - name: Export IPA (ad-hoc signature, no Apple account needed)
+        run: |
+          xcodebuild \
+            -exportArchive \
+            -archivePath build/MitLife.xcarchive \
+            -exportOptionsPlist ExportOptions.plist \
+            -exportPath build/out
+
+      - name: Verify IPA
+        run: |
+          ls -la build/out/
+          ls -la build/out/*.ipa
+
+      - name: Upload IPA artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: MitLife.ipa
+          path: build/out/MitLife.ipa
