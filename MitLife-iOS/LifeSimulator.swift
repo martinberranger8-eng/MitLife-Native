@@ -124,13 +124,13 @@ final class LifeSimulator {
             // MARK: Sport
             Activity(id: "sport", name: "Sport", icon: "🏃", category: .sport,
                      description: "Fais du sport pour améliorer ta santé et ta force.",
-                     effect: ActivityEffect(health: 12, happiness: -5, looks: 4, streetSmarts: 6, money: -5)),
+                     effect: ActivityEffect(happiness: -5, health: 12, looks: 4, streetSmarts: 6, money: -5)),
             Activity(id: "gym", name: "Gym", icon: "🏋️", category: .sport, minAge: 13,
                      description: "Travaille ta condition physique.",
-                     effect: ActivityEffect(health: 8, looks: 5, happiness: -3, money: -10)),
+                     effect: ActivityEffect(happiness: -3, health: 8, looks: 5, money: -10)),
             Activity(id: "coach", name: "Coach sportif", icon: "📐", category: .sport, minAge: 18,
                      description: "Entraînement avec un coach.",
-                     effect: ActivityEffect(health: 15, looks: 6, happiness: -8, money: -40)),
+                     effect: ActivityEffect(happiness: -8, health: 15, looks: 6, money: -40)),
 
             // MARK: Mental
             Activity(id: "meditate", name: "Méditation", icon: "🧘", category: .mental,
@@ -138,56 +138,56 @@ final class LifeSimulator {
                      effect: ActivityEffect(happiness: 15, health: 5, essence: 3)),
             Activity(id: "read", name: "Lecture", icon: "📖", category: .mental,
                      description: "Développe ton intelligence.",
-                     effect: ActivityEffect(smarts: 8, happiness: 3, essence: 1)),
+                     effect: ActivityEffect(happiness: 3, smarts: 8, essence: 1)),
             Activity(id: "study", name: "Études", icon: "📚", category: .mental,
                      description: "Travaille tes connaissances.",
-                     effect: ActivityEffect(smarts: 12, happiness: -8, health: -3, money: -5)),
+                     effect: ActivityEffect(happiness: -8, health: -3, smarts: 12, money: -5)),
 
             // MARK: Éducation
             Activity(id: "school", name: "École", icon: "🏫", category: .education,
                      description: "Vais à l'école.",
-                     effect: ActivityEffect(smarts: 8, happiness: -5, health: -2)),
+                     effect: ActivityEffect(happiness: -5, health: -2, smarts: 8)),
             Activity(id: "university", name: "Université", icon: "🎓", category: .education, minAge: 18,
                      description: "Poursuis des études supérieures.",
-                     effect: ActivityEffect(smarts: 15, happiness: -10, health: -5, money: -100)),
+                     effect: ActivityEffect(happiness: -10, health: -5, smarts: 15, money: -100)),
 
             // MARK: Travail
             Activity(id: "lookForJob", name: "Chercher un travail", icon: "💼", category: .work, minAge: 16,
                      description: "Trouve un emploi.",
                      condition: { $0.job == nil }),
             Activity(id: "work", name: "Travailler", icon: "🛠️", category: .work,
-                     requiresJob: true,
                      description: "Gangne de l'argent au travail.",
-                     effect: ActivityEffect(happiness: -8, health: -5)),
-            Activity(id: "raise", name: "Demander une augmentation", icon: "📈", category: .work,
-                     requiresJob: true, minAge: 20,
+                     effect: ActivityEffect(happiness: -8, health: -5),
+                     requiresJob: true),
+            Activity(id: "raise", name: "Demander une augmentation", icon: "📈", category: .work, minAge: 20,
                      description: "Demande une augmentation de salaire.",
-                     effect: ActivityEffect(happiness: -3, charisma: 2)),
+                     effect: ActivityEffect(happiness: -3, charisma: 2),
+                     requiresJob: true),
             Activity(id: "quitJob", name: "Quitter son travail", icon: "🚪", category: .work,
-                     requiresJob: true,
                      description: "Lâche ton emploi.",
-                     effect: ActivityEffect(happiness: 5)),
+                     effect: ActivityEffect(happiness: 5),
+                     requiresJob: true),
 
             // MARK: Fête
             Activity(id: "party", name: "Fête", icon: "🎉", category: .party, minAge: 13,
                      description: "Fais la fête pour te détendre.",
-                     effect: ActivityEffect(happiness: 20, health: -10, money: -20, popularity: 5)),
+                     effect: ActivityEffect(happiness: 20, health: -10, popularity: 5, money: -20)),
             Activity(id: "bar", name: "Bar", icon: "🍺", category: .party, minAge: 18,
                      description: "Bois un verre au bar.",
-                     effect: ActivityEffect(happiness: 12, health: -6, money: -15, charisma: 2)),
+                     effect: ActivityEffect(happiness: 12, health: -6, charisma: 2, money: -15)),
 
             // MARK: Voyage
             Activity(id: "travel", name: "Voyage", icon: "✈️", category: .travel, minAge: 12,
                      description: "Voyage pour te changer les idées.",
-                     effect: ActivityEffect(happiness: 18, health: -3, money: -100, charisma: 3)),
+                     effect: ActivityEffect(happiness: 18, health: -3, charisma: 3, money: -100)),
 
             // MARK: Médical
             Activity(id: "doctor", name: "Médecin", icon: "🏥", category: .medical,
                      description: "Consulte un médecin.",
-                     effect: ActivityEffect(health: 25, happiness: -3, money: -50)),
+                     effect: ActivityEffect(happiness: -3, health: 25, money: -50)),
             Activity(id: "dentist", name: "Dentiste", icon: "🦷", category: .medical,
                      description: "Soigne tes dents.",
-                     effect: ActivityEffect(health: 15, happiness: -2, money: -40)),
+                     effect: ActivityEffect(happiness: -2, health: 15, money: -40)),
 
             // MARK: Relations
             Activity(id: "family", name: "Famille", icon: "👨‍👩‍👧", category: .relationships,
@@ -195,7 +195,7 @@ final class LifeSimulator {
                      effect: ActivityEffect(happiness: 10, charisma: 2)),
             Activity(id: "friends", name: "Amis", icon: "👥", category: .relationships,
                      description: "Vois tes amis.",
-                     effect: ActivityEffect(happiness: 12, popularity: 4, charisma: 2, money: -10)),
+                     effect: ActivityEffect(happiness: 12, charisma: 2, popularity: 4, money: -10)),
             Activity(id: "date", name: "Rencontre", icon: "❤️", category: .relationships, minAge: 16,
                      description: "Sort avec quelqu'un.",
                      effect: ActivityEffect(happiness: 15, charisma: 3, money: -20),
@@ -208,16 +208,16 @@ final class LifeSimulator {
                      condition: { $0.money >= 20000 }),
             Activity(id: "buyCar", name: "Acheter une voiture", icon: "🚗", category: .assets, minAge: 16,
                      description: "Achète une voiture.",
-                     effect: ActivityEffect(happiness: 8, money: -5000, looks: 2),
+                     effect: ActivityEffect(happiness: 8, looks: 2, money: -5000),
                      condition: { $0.money >= 5000 }),
 
             // MARK: Crime
             Activity(id: "steal", name: "Voler", icon: "🎭", category: .crime, minAge: 16,
                      description: "Voles quelque chose (risqué).",
-                     effect: ActivityEffect(money: 200, infamy: 15, reputation: -10, happiness: -5, streetSmarts: 3)),
+                     effect: ActivityEffect(happiness: -5, infamy: 15, reputation: -10, streetSmarts: 3, money: 200)),
             Activity(id: "rob", name: "Attaquer", icon: "👊", category: .crime, minAge: 18,
                      description: "Attaque quelqu'un (très risqué).",
-                     effect: ActivityEffect(money: 500, infamy: 30, health: -15, streetSmarts: 5)),
+                     effect: ActivityEffect(health: -15, infamy: 30, streetSmarts: 5, money: 500)),
         ]
     }
 
