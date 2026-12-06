@@ -25,7 +25,7 @@ jobs:
       - name: Show Xcode version
         run: xcodebuild -version
 
-      - name: Build & archive (unsigned - no signing needed)
+      - name: Build & archive (unsigned)
         run: |
           xcodebuild \
             -project MitLife-iOS.xcodeproj \
@@ -37,21 +37,36 @@ jobs:
             CODE_SIGNING_ALLOWED=NO \
             CODE_SIGN_STYLE=Manual
 
-      - name: Create IPA manually (unsigned - LiveContainer will re-sign on device)
+      - name: Sign app with ad-hoc codesign (for LiveContainer)
+        run: |
+          set -e
+          # Trouver l'app dans l'archive
+          APP_PATH=$(find build/MitLife.xcarchive -name "MitLife-iOS.app" -type d | head -1)
+          echo "App: $APP_PATH"
+
+          # Signer chaque binaire avec une signature ad-hoc (codesign direct)
+          # Cela permet à LiveContainer d'extraire et re-signer l'IPA correctement
+          find "$APP_PATH" -type f \( -name "*.app" -o -name "MitLife-iOS" \) | while read -r binary; do
+            if [ -f "$binary" ]; then
+              echo "Signing: $binary"
+              codesign --sign - --force --deep "$binary"
+            fi
+          done
+
+          # Signer l'app bundle lui-même
+          codesign --sign - --force "$APP_PATH"
+
+          echo "=== Verification ==="
+          codesign --verify --deep --strict "$APP_PATH" 2>&1 || echo "Ad-hoc signature (expected)"
+
+      - name: Create IPA (ad-hoc signed)
         run: |
           set -e
           mkdir -p build/ipa/Payload
-          # Extraire l'archive xcarchive (c'est un bundle)
           APP_PATH=$(find build/MitLife.xcarchive -name "MitLife-iOS.app" -type d | head -1)
-          echo "App found at: $APP_PATH"
 
-          # Copier l'app dans Payload
           cp -R "$APP_PATH" build/ipa/Payload/
-
-          # Créer l'IPA (simple zip de la structure Payload)
           (cd build/ipa && zip -r ../MitLife.ipa Payload)
-
-          # Nettoyer
           rm -rf build/ipa
 
           echo "=== IPA created ==="
@@ -60,6 +75,11 @@ jobs:
       - name: Verify IPA structure
         run: |
           unzip -l build/MitLife.ipa | head -20
+          echo ""
+          echo "=== Codesign check on extracted binary ==="
+          mkdir -p /tmp/ipa_check
+          unzip -q build/MitLife.ipa -d /tmp/ipa_check
+          codesign --display /tmp/ipa_check/Payload/MitLife-iOS.app 2>&1 | head -5
 
       - name: Upload IPA artifact
         uses: actions/upload-artifact@v4
