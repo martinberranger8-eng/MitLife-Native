@@ -446,7 +446,7 @@ final class LifeSimulator {
             LifeEvent(id: "meet", text: "Tu rencontres une personne charmante.", weight: 7, minAge: 16,
                       condition: { $0.partnerName == nil },
                       apply: {
-                          let n = namePool.randomElement() ?? "Quelqu'un"
+                          let n = self.namePool.randomElement() ?? "Quelqu'un"
                           $0.partnerName = n
                           $0.relationships.append(Relationship(name: n, happiness: 50, isPartner: true, isFamily: false))
                       }),
@@ -461,7 +461,7 @@ final class LifeSimulator {
                       apply: { $0.children += 1; $0.money -= 500; $0.stats.happiness += 12 }),
             LifeEvent(id: "friend", text: "Tu te fais un nouvel ami.", weight: 6,
                       apply: {
-                          let n = namePool.randomElement() ?? "Un ami"
+                          let n = self.namePool.randomElement() ?? "Un ami"
                           $0.relationships.append(Relationship(name: n, happiness: 30, isPartner: false, isFamily: false))
                       }),
             LifeEvent(id: "book", text: "Tu dévore un livre passionnant.", weight: 6,
@@ -473,7 +473,7 @@ final class LifeSimulator {
                       apply: { $0.money -= 500; $0.stats.happiness -= 10; $0.stats.infamy += 10 }),
             LifeEvent(id: "jail", text: "Tu es arrêté.", weight: 2, minAge: 18,
                       condition: { $0.stats.infamy >= 30 },
-                      apply: { $0.money -= 500; $0.stats.happiness -= 25; enterPrisonHelper(&$0) }),
+                      apply: { $0.money -= 500; $0.stats.happiness -= 25; self.enterPrisonHelper(&$0) }),
             LifeEvent(id: "sport", text: "Tu progresses au sport.", weight: 5, minAge: 10,
                       apply: { $0.stats.health += 5; $0.stats.looks += 3 }),
             LifeEvent(id: "fame", text: "Tu deviens connu !", weight: 2, minAge: 18,
