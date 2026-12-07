@@ -21,7 +21,15 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
                options connectionOptions: UIScene.ConnectionOptions) {
         guard let windowScene = scene as? UIWindowScene else { return }
         let window = UIWindow(windowScene: windowScene)
-        window.rootViewController = ViewController()
+
+        // Si pas de sauvegarde -> écran création de personnage
+        let hasSave = UserDefaults.standard.data(forKey: "MitLife_SaveData") != nil
+        if hasSave {
+            window.rootViewController = UINavigationController(rootViewController: MainViewController(sim: LifeSimulator()))
+        } else {
+            window.rootViewController = UINavigationController(rootViewController: CreateCharacterViewController())
+        }
+
         self.window = window
         window.makeKeyAndVisible()
     }

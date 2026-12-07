@@ -1,7 +1,7 @@
 import Foundation
 import UIKit
 
-// MARK: - Types de stats (fidèles à BitLife)
+// MARK: - StatType (fidèle à l'enum BitLife.StatType)
 
 enum StatType: Int, CaseIterable, Codable {
     case happiness = 0
@@ -40,6 +40,26 @@ enum StatType: Int, CaseIterable, Codable {
         }
     }
 
+    var shortLabel: String {
+        switch self {
+        case .happiness: return "Hap."
+        case .health: return "San."
+        case .smarts: return "Int."
+        case .looks: return "Bau."
+        case .essence: return "Ess."
+        case .fame: return "Fam."
+        case .reputation: return "Rép."
+        case .infamy: return "Inf."
+        case .streetSmarts: return "Rue."
+        case .performance: return "Perf."
+        case .greatness: return "Grd."
+        case .popularity: return "Pop."
+        case .approval: return "App."
+        case .charisma: return "Cha."
+        case .respect: return "Res."
+        }
+    }
+
     var emoji: String {
         switch self {
         case .happiness: return "😊"
@@ -62,26 +82,26 @@ enum StatType: Int, CaseIterable, Codable {
 
     var color: UIColor {
         switch self {
-        case .happiness: return UIColor(red: 1.0, green: 0.85, blue: 0.3, alpha: 1)
-        case .health: return UIColor(red: 0.3, green: 0.85, blue: 0.4, alpha: 1)
-        case .smarts: return UIColor(red: 0.3, green: 0.6, blue: 1.0, alpha: 1)
-        case .looks: return UIColor(red: 1.0, green: 0.4, blue: 0.7, alpha: 1)
-        case .essence: return UIColor(red: 0.7, green: 0.3, blue: 1.0, alpha: 1)
-        case .fame: return UIColor(red: 1.0, green: 0.7, blue: 0.2, alpha: 1)
-        case .reputation: return UIColor(red: 0.9, green: 0.6, blue: 0.2, alpha: 1)
-        case .infamy: return UIColor(red: 0.5, green: 0.2, blue: 0.2, alpha: 1)
-        case .streetSmarts: return UIColor(red: 0.4, green: 0.7, blue: 0.5, alpha: 1)
-        case .performance: return UIColor(red: 0.9, green: 0.4, blue: 0.6, alpha: 1)
-        case .greatness: return UIColor(red: 0.9, green: 0.75, blue: 0.3, alpha: 1)
-        case .popularity: return UIColor(red: 1.0, green: 0.5, blue: 0.5, alpha: 1)
-        case .approval: return UIColor(red: 0.5, green: 0.8, blue: 0.9, alpha: 1)
-        case .charisma: return UIColor(red: 0.9, green: 0.5, blue: 0.9, alpha: 1)
-        case .respect: return UIColor(red: 0.6, green: 0.7, blue: 0.8, alpha: 1)
+        case .happiness: return UIColor(red: 0.95, green: 0.75, blue: 0.2, alpha: 1)
+        case .health: return UIColor(red: 0.25, green: 0.75, blue: 0.35, alpha: 1)
+        case .smarts: return UIColor(red: 0.25, green: 0.55, blue: 0.95, alpha: 1)
+        case .looks: return UIColor(red: 0.95, green: 0.35, blue: 0.6, alpha: 1)
+        case .essence: return UIColor(red: 0.65, green: 0.25, blue: 0.9, alpha: 1)
+        case .fame: return UIColor(red: 0.95, green: 0.65, blue: 0.15, alpha: 1)
+        case .reputation: return UIColor(red: 0.85, green: 0.55, blue: 0.15, alpha: 1)
+        case .infamy: return UIColor(red: 0.5, green: 0.15, blue: 0.15, alpha: 1)
+        case .streetSmarts: return UIColor(red: 0.35, green: 0.65, blue: 0.45, alpha: 1)
+        case .performance: return UIColor(red: 0.85, green: 0.35, blue: 0.55, alpha: 1)
+        case .greatness: return UIColor(red: 0.9, green: 0.7, blue: 0.25, alpha: 1)
+        case .popularity: return UIColor(red: 0.95, green: 0.45, blue: 0.45, alpha: 1)
+        case .approval: return UIColor(red: 0.45, green: 0.75, blue: 0.85, alpha: 1)
+        case .charisma: return UIColor(red: 0.85, green: 0.45, blue: 0.85, alpha: 1)
+        case .respect: return UIColor(red: 0.55, green: 0.65, blue: 0.75, alpha: 1)
         }
     }
 }
 
-// MARK: - Modèles
+// MARK: - Stats
 
 struct Stats: Codable, Equatable {
     var happiness: Double
@@ -100,13 +120,6 @@ struct Stats: Codable, Equatable {
     var charisma: Double
     var respect: Double
 
-    init() {
-        happiness = 50; health = 80; smarts = 50; looks = 50
-        essence = 0; fame = 0; reputation = 0; infamy = 0
-        streetSmarts = 0; performance = 0; greatness = 0
-        popularity = 0; approval = 0; charisma = 0; respect = 0
-    }
-
     init(happiness: Double = 50, health: Double = 80, smarts: Double = 50,
          looks: Double = 50, essence: Double = 0, fame: Double = 0,
          reputation: Double = 0, infamy: Double = 0, streetSmarts: Double = 0,
@@ -118,6 +131,8 @@ struct Stats: Codable, Equatable {
         self.performance = performance; self.greatness = greatness; self.popularity = popularity
         self.approval = approval; self.charisma = charisma; self.respect = respect
     }
+
+    init() { self = Stats() }
 
     func value(for type: StatType) -> Double {
         switch type {
@@ -173,11 +188,16 @@ struct Stats: Codable, Equatable {
     var isAlive: Bool { health > 0 }
 }
 
+// MARK: - Job
+
 struct Job: Codable, Equatable {
     var title: String
     var salary: Double
     var satisfaction: Double
+    var level: Int
 }
+
+// MARK: - Relationship
 
 struct Relationship: Codable, Equatable {
     var name: String
@@ -186,10 +206,15 @@ struct Relationship: Codable, Equatable {
     var isFamily: Bool
 }
 
+// MARK: - Property
+
 struct Property: Codable, Equatable {
     var name: String
     var value: Double
+    var income: Double
 }
+
+// MARK: - Character
 
 struct Character: Codable, Equatable {
     var name: String
@@ -200,20 +225,22 @@ struct Character: Codable, Equatable {
     var partnerName: String?
     var children: Int
     var parents: [String]
+    var siblings: [String]
     var relationships: [Relationship]
     var properties: [Property]
     var lifeLog: [String]
     var isDead: Bool
     var causeOfDeath: String?
     var sex: String
-    var sexuality: String
-    var educationLevel: Int // 0: école, 1: lycée, 2: université
+    var educationLevel: Int
     var married: Bool
     var healthCondition: String
     var isVampire: Bool
     var isInPrison: Bool
     var prisonYears: Int
     var criminalLevel: Double
+    var city: String
+    var country: String
 
     init(name: String = "Le joueur") {
         self.name = name
@@ -224,13 +251,13 @@ struct Character: Codable, Equatable {
         self.partnerName = nil
         self.children = 0
         self.parents = ["Père", "Mère"]
+        self.siblings = []
         self.relationships = []
         self.properties = []
-        self.lifeLog = ["Tu naquis dans une famille ordinaire."]
+        self.lifeLog = ["Tu naquis dans une famille ordinaire à \(self.city)."]
         self.isDead = false
         self.causeOfDeath = nil
         self.sex = "Homme"
-        self.sexuality = "Hétéro"
         self.educationLevel = 0
         self.married = false
         self.healthCondition = "En bonne santé"
@@ -238,6 +265,8 @@ struct Character: Codable, Equatable {
         self.isInPrison = false
         self.prisonYears = 0
         self.criminalLevel = 0
+        self.city = "Paris"
+        self.country = "France"
     }
 
     var lifeStage: String {
@@ -247,5 +276,114 @@ struct Character: Codable, Equatable {
         case 18..<65: return "Adulte"
         default: return "Senior"
         }
+    }
+
+    var educationLabel: String {
+        switch educationLevel {
+        case 0: return "École"
+        case 1: return "Collège"
+        case 2: return "Lycée"
+        case 3: return "Université"
+        default: return "Études terminées"
+        }
+    }
+}
+
+// MARK: - Activity
+
+struct Activity: Identifiable {
+    let id: String
+    let name: String
+    let icon: String
+    let category: ActivityCategory
+    let minAge: Int
+    let description: String
+    let effect: ActivityEffect
+    let requiresJob: Bool
+    let condition: (Character) -> Bool
+
+    init(id: String, name: String, icon: String, category: ActivityCategory,
+         minAge: Int = 0, description: String = "",
+         effect: ActivityEffect = ActivityEffect(),
+         requiresJob: Bool = false,
+         condition: @escaping (Character) -> Bool = { _ in true }) {
+        self.id = id
+        self.name = name
+        self.icon = icon
+        self.category = category
+        self.minAge = minAge
+        self.description = description
+        self.effect = effect
+        self.requiresJob = requiresJob
+        self.condition = condition
+    }
+
+    func isAvailable(_ c: Character) -> Bool {
+        let ageOk = c.age >= minAge
+        let jobOk = !requiresJob || c.job != nil
+        return ageOk && jobOk && !c.isInPrison && !c.isDead && condition(c)
+    }
+}
+
+enum ActivityCategory: String, CaseIterable, Codable {
+    case sport = "Sport"
+    case mental = "Mental"
+    case education = "Éducation"
+    case work = "Travail"
+    case party = "Fête"
+    case travel = "Voyage"
+    case medical = "Médical"
+    case relationships = "Relations"
+    case assets = "Propriétés"
+    case crime = "Crime"
+    case miniGames = "Mini-jeux"
+
+    var icon: String {
+        switch self {
+        case .sport: return "🏃"
+        case .mental: return "🧠"
+        case .education: return "🎓"
+        case .work: return "💼"
+        case .party: return "🎉"
+        case .travel: return "✈️"
+        case .medical: return "🏥"
+        case .relationships: return "💞"
+        case .assets: return "🏠"
+        case .crime: return "🎭"
+        case .miniGames: return "🎮"
+        }
+    }
+}
+
+struct ActivityEffect {
+    var happiness: Double = 0
+    var health: Double = 0
+    var smarts: Double = 0
+    var looks: Double = 0
+    var essence: Double = 0
+    var fame: Double = 0
+    var reputation: Double = 0
+    var infamy: Double = 0
+    var streetSmarts: Double = 0
+    var performance: Double = 0
+    var greatness: Double = 0
+    var popularity: Double = 0
+    var approval: Double = 0
+    var charisma: Double = 0
+    var respect: Double = 0
+    var money: Double = 0
+
+    init(happiness: Double = 0, health: Double = 0, smarts: Double = 0,
+         looks: Double = 0, essence: Double = 0, fame: Double = 0,
+         reputation: Double = 0, infamy: Double = 0, streetSmarts: Double = 0,
+         performance: Double = 0, greatness: Double = 0, popularity: Double = 0,
+         approval: Double = 0, charisma: Double = 0, respect: Double = 0,
+         money: Double = 0) {
+        self.happiness = happiness; self.health = health; self.smarts = smarts
+        self.looks = looks; self.essence = essence; self.fame = fame
+        self.reputation = reputation; self.infamy = infamy; self.streetSmarts = streetSmarts
+        self.performance = performance; self.greatness = greatness; self.popularity = popularity
+        self.approval = approval; self.charisma = charisma; self.respect = respect
+        self.money = money
     }
 }
