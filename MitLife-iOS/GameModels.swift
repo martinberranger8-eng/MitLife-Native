@@ -254,7 +254,7 @@ struct Character: Codable, Equatable {
         self.siblings = []
         self.relationships = []
         self.properties = []
-        self.lifeLog = ["Tu naquis dans une famille ordinaire à \(self.city)."]
+        self.lifeLog = ["Tu naquis dans une famille ordinaire à Paris."]
         self.isDead = false
         self.causeOfDeath = nil
         self.sex = "Homme"
