@@ -1,0 +1,27 @@
+name: MitLife-iOS
+organization: MitLife
+options:
+  bundleIdPrefix: com.anonymousdev
+  target: MitLife-iOS
+  deploymentTarget:
+    iOS: "16.0"
+  developmentLanguage: fr
+
+targets:
+  MitLife-iOS:
+    type: application
+    platform: iOS
+    sources:
+      - path: MitLife-iOS
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.anonymousdev-1.mitlife
+        PRODUCT_NAME: MitLife
+        MARKETING_VERSION: "1.1.0"
+        CURRENT_PROJECT_VERSION: "2"
+        TARGETED_DEVICE_FAMILY: "1,2"
+        SWIFT_VERSION: "5.0"
+        GENERATE_INFOPLIST_FILE: "NO"
+        INFOPLIST_FILE: MitLife-iOS/Info.plist
+        CODE_SIGN_STYLE: "Manual"
+        DEVELOPMENT_TEAM: "AAAAAAAAAA"

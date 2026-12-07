@@ -1,0 +1,84 @@
+name: Build IPA
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      build_type:
+        description: "Type de build"
+        default: "Release"
+
+jobs:
+  build-ipa:
+    runs-on: macos-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install xcodegen
+        run: brew install xcodegen
+
+      - name: Generate Xcode project
+        run: xcodegen generate
+
+      - name: Show Xcode version
+        run: xcodebuild -version
+
+      - name: Build & archive (unsigned)
+        run: |
+          xcodebuild \
+            -project MitLife-iOS.xcodeproj \
+            -scheme MitLife-iOS \
+            -configuration Release \
+            -archivePath build/MitLife.xcarchive \
+            archive \
+            -destination 'generic/platform=iOS' \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGN_STYLE=Manual
+
+      - name: Sign app with ad-hoc codesign (for LiveContainer)
+        run: |
+          set -e
+          APP_PATH=$(find build/MitLife.xcarchive -name "MitLife.app" -type d | head -1)
+          echo "App: $APP_PATH"
+
+          find "$APP_PATH" -type f \( -name "*.app" -o -name "MitLife" \) | while read -r binary; do
+            if [ -f "$binary" ]; then
+              echo "Signing: $binary"
+              codesign --sign - --force --deep "$binary"
+            fi
+          done
+
+          codesign --sign - --force "$APP_PATH"
+
+          echo "=== Verification ==="
+          codesign --verify --deep --strict "$APP_PATH" 2>&1 || echo "Ad-hoc signature (expected)"
+
+      - name: Create IPA (ad-hoc signed)
+        run: |
+          set -e
+          mkdir -p build/ipa/Payload
+          APP_PATH=$(find build/MitLife.xcarchive -name "MitLife.app" -type d | head -1)
+
+          cp -R "$APP_PATH" build/ipa/Payload/
+          (cd build/ipa && zip -r ../MitLife.ipa Payload)
+          rm -rf build/ipa
+
+          echo "=== IPA created ==="
+          ls -la build/MitLife.ipa
+
+      - name: Verify IPA structure
+        run: |
+          unzip -l build/MitLife.ipa | head -20
+          echo ""
+          echo "=== Codesign check ==="
+          mkdir -p /tmp/ipa_check
+          unzip -q build/MitLife.ipa -d /tmp/ipa_check
+          codesign --display /tmp/ipa_check/Payload/MitLife.app 2>&1 | head -10
+
+      - name: Upload IPA artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: MitLife.ipa
+          path: build/MitLife.ipa
